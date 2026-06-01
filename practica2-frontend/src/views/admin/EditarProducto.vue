@@ -8,26 +8,38 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 
-const form = reactive({ nombre: '', precio: '', descripcion: '', stock: '' })
+const categorias = ref([]) // Variable para guardar las opciones
+
+// Agregamos categoria_id al reactive form
+const form = reactive({ categoria_id: '', nombre: '', precio: '', descripcion: '', stock: '' })
 const imagen = ref(null)
 const preview = ref(null)
 const loading = ref(false)
 const mensaje = ref({ texto: '', tipo: '' })
 
-// Cargar los datos actuales del producto al entrar a la vista
+// Cargar los datos actuales del producto y las categorías al entrar a la vista
 onMounted(async () => {
   try {
+    // 1. Cargamos las categorías
+    const resCat = await axios.get('http://localhost:8000/api/categorias')
+    categorias.value = resCat.data.data
+
+    // 2. Cargamos el producto actual
     const { data } = await axios.get(`http://localhost:8000/api/productos/${route.params.id}`)
+    
     // Llenamos el formulario con los datos de la base de datos
+    // Si el backend devuelve la categoría anidada, tomamos su ID, si no, lo dejamos vacío
+    form.categoria_id = data.data.categoria ? data.data.categoria.id : '' 
     form.nombre = data.data.nombre
     form.precio = data.data.precio
     form.descripcion = data.data.descripcion
     form.stock = data.data.stock
+    
     if (data.data.imagen_url) {
       preview.value = data.data.imagen_url // Mostramos la foto actual si tiene
     }
   } catch (error) {
-    console.error('Error al cargar el producto', error)
+    console.error('Error al cargar datos', error)
   }
 })
 
@@ -42,6 +54,7 @@ const actualizar = async () => {
   loading.value = true
 
   const fd = new FormData()
+  fd.append('categoria_id', form.categoria_id) // Agregamos el campo al FormData
   fd.append('nombre', form.nombre)
   fd.append('precio', form.precio)
   fd.append('descripcion', form.descripcion)
@@ -83,6 +96,12 @@ const actualizar = async () => {
     </div>
 
     <form @submit.prevent="actualizar" style="display: flex; flex-direction: column; gap: 15px;">
+      
+      <select v-model="form.categoria_id" style="padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+        <option value="">Sin categoría</option> 
+        <option v-for="cat in categorias" :key="cat.id" :value="cat.id"> {{ cat.nombre }} </option>
+      </select>
+
       <input v-model="form.nombre" placeholder="Nombre" style="padding: 10px; border: 1px solid #ccc; border-radius: 4px;" />
       <textarea v-model="form.descripcion" placeholder="Descripción" rows="3" style="padding: 10px; border: 1px solid #ccc; border-radius: 4px;"></textarea>
       

@@ -1,26 +1,37 @@
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import axios from 'axios'
 import { useAuthStore } from '../../stores/auth'
 
 const auth = useAuthStore()
 
-// Estado del formulario [cite: 272]
-const form = reactive({ nombre: '', precio: '', descripcion: '', stock: '' })
-const imagen = ref(null) // [cite: 273]
-const preview = ref(null) // [cite: 274]
+const categorias = ref([]) // Variable para guardar las opciones
 
-// Requerimientos adicionales de la rúbrica
-const loading = ref(false) // Para el spinner [cite: 304]
-const mensaje = ref({ texto: '', tipo: '' }) // Mensajes de éxito/error [cite: 305]
+// Estado del formulario actualizado con categoria_id
+const form = reactive({ categoria_id: '', nombre: '', precio: '', descripcion: '', stock: '' })
+const imagen = ref(null) 
+const preview = ref(null) 
 
-// Función para mostrar mensajes que se cierran solos [cite: 305]
+const loading = ref(false) 
+const mensaje = ref({ texto: '', tipo: '' }) 
+
+// Función para mostrar mensajes que se cierran solos
 const mostrarMensaje = (texto, tipo) => {
   mensaje.value = { texto, tipo }
   setTimeout(() => { mensaje.value = { texto: '', tipo: '' } }, 3000)
 }
 
-// Genera la vista previa de la imagen al seleccionarla [cite: 275-280]
+// Carga las categorías al entrar a la vista
+onMounted(async () => {
+  try {
+    const { data } = await axios.get('http://localhost:8000/api/categorias')
+    categorias.value = data.data
+  } catch (error) {
+    console.error('Error al cargar categorías')
+  }
+})
+
+// Genera la vista previa de la imagen al seleccionarla
 const onImageChange = (e) => {
   const file = e.target.files[0]
   if (!file) return
@@ -29,16 +40,17 @@ const onImageChange = (e) => {
 }
 
 const guardar = async () => {
-  // 1. Validación en el frontend antes de enviar [cite: 303]
+  // Validación en el frontend antes de enviar 
   if (!form.nombre || !form.precio || !form.descripcion || !form.stock) {
-    mostrarMensaje('Por favor, completa todos los campos de texto.', 'error')
+    mostrarMensaje('Por favor, completa todos los campos de texto obligatorios.', 'error')
     return
   }
 
-  loading.value = true // Activamos el estado de carga [cite: 304]
+  loading.value = true 
 
-  // 2. Preparamos el FormData con los datos y la imagen [cite: 281-285]
+  // Preparamos el FormData con los datos, la imagen y la categoría
   const fd = new FormData()
+  fd.append('categoria_id', form.categoria_id)
   fd.append('nombre', form.nombre)
   fd.append('precio', form.precio)
   fd.append('descripcion', form.descripcion)
@@ -46,7 +58,7 @@ const guardar = async () => {
   if (imagen.value) fd.append('imagen', imagen.value)
 
   try {
-    // 3. Enviamos la petición con el header multipart y el token [cite: 286-289]
+    // Enviamos la petición con el header multipart y el token 
     await axios.post('http://localhost:8000/api/productos', fd, {
       headers: { 
         'Content-Type': 'multipart/form-data',
@@ -54,18 +66,18 @@ const guardar = async () => {
       }
     })
     
-    mostrarMensaje('¡Producto guardado exitosamente con su imagen!', 'exito')
+    mostrarMensaje('¡Producto guardado exitosamente!', 'exito')
     
     // Limpiamos el formulario
-    form.nombre = ''; form.precio = ''; form.descripcion = ''; form.stock = '';
+    form.categoria_id = ''; form.nombre = ''; form.precio = ''; form.descripcion = ''; form.stock = '';
     imagen.value = null; preview.value = null;
-    document.getElementById('fileInput').value = ''; // Limpia el input de archivo
+    document.getElementById('fileInput').value = ''; 
     
   } catch (error) {
     console.error(error)
     mostrarMensaje('Error al guardar el producto.', 'error')
   } finally {
-    loading.value = false // Apagamos el estado de carga [cite: 304]
+    loading.value = false 
   }
 }
 </script>
@@ -80,6 +92,11 @@ const guardar = async () => {
 
     <form @submit.prevent="guardar" style="display: flex; flex-direction: column; gap: 15px;">
       
+      <select v-model="form.categoria_id" style="padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+        <option value="">Sin categoría</option> 
+        <option v-for="cat in categorias" :key="cat.id" :value="cat.id"> {{ cat.nombre }} </option>
+      </select>
+
       <input v-model="form.nombre" placeholder="Nombre del producto" style="padding: 10px; border: 1px solid #ccc; border-radius: 4px;" />
       <textarea v-model="form.descripcion" placeholder="Descripción" rows="3" style="padding: 10px; border: 1px solid #ccc; border-radius: 4px;"></textarea>
       

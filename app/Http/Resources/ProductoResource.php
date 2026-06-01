@@ -21,7 +21,9 @@ class ProductoResource extends JsonResource
             'precio'      => $this->precio,
             'stock'       => $this->stock,
             // Genera la ruta pública completa si la imagen existe
-            'imagen_url'  => $this->imagen ? asset('storage/' . $this->imagen) : null, 
+            'imagen_url'  => $this->imagen ? asset('storage/' . $this->imagen) : null,
+            // Agregamos la categoría anidada 
+            'categoria'   => new CategoriaResource($this->whenLoaded('categoria')),
             'created_at'  => $this->created_at,
         ];
     }

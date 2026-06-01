@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\PedidoController; // <-- Aquí está la nueva importación
+use App\Http\Controllers\CategoriaController; // Importación para categorías
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -17,6 +18,10 @@ Route::post('/login', [AuthController::class, 'login']);
 // Rutas públicas para ver el catálogo
 Route::get('/productos', [ProductoController::class, 'index']);
 Route::get('/productos/{producto}', [ProductoController::class, 'show']);
+
+// Rutas para consultar categorías y filtrar productos
+Route::apiResource('categorias', CategoriaController::class)->only(['index']);
+Route::get('categorias/{categoria}/productos', [CategoriaController::class, 'productos']);
 
 // Rutas protegidas (requieren estar logueado con Sanctum)
 Route::middleware('auth:sanctum')->group(function () {

@@ -3,6 +3,8 @@ import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
 import { useCarritoStore } from '../stores/carrito' // Importamos el carrito
 
+const categorias = ref([]) 
+const categoriaActiva = ref(null) 
 const productos = ref([])
 const busqueda = ref('')
 const carrito = useCarritoStore() // Activamos el carrito
@@ -30,19 +32,67 @@ const totalPaginas = computed(() => {
 
 onMounted(async () => {
   try {
-    const res = await axios.get('http://localhost:8000/api/productos')
-    // Laravel ahora devuelve un objeto con "data" cuando usas Resources
-    productos.value = res.data.data || res.data 
+    // Pedimos las categorías al backend
+    const resCat = await axios.get('http://localhost:8000/api/categorias')
+    categorias.value = resCat.data.data
+
+    // Pedimos todos los productos 
+    const resProd = await axios.get('http://localhost:8000/api/productos')
+    productos.value = resProd.data.data || resProd.data 
   } catch (error) {
     console.error('Error al cargar el catálogo:', error)
   }
 })
+
+// Función para filtrar por categoría 
+const filtrarPorCategoria = async (cat) => {
+  try {
+    categoriaActiva.value = cat
+    // Pedimos solo los productos de esta categoría 
+    const { data } = await axios.get(`http://localhost:8000/api/categorias/${cat.id}/productos`) 
+    productos.value = data.data 
+    paginaActual.value = 1 // Reiniciamos la paginación
+  } catch (error) {
+    console.error('Error al filtrar por categoría:', error)
+  }
+}
+
+// Función para volver a ver todos los productos
+const mostrarTodos = async () => {
+  try {
+    categoriaActiva.value = null
+    const { data } = await axios.get('http://localhost:8000/api/productos')
+    productos.value = data.data || data
+    paginaActual.value = 1
+  } catch (error) {
+    console.error('Error al cargar todos los productos:', error)
+  }
+}
 </script>
 
 <template>
   <div style="padding: 30px; max-width: 1000px; margin: 0 auto;">
     <h2>Catálogo de Productos</h2>
-    <input v-model="busqueda" placeholder="Buscar producto por nombre..." style="padding: 10px; width: 100%; max-width: 400px; margin-bottom: 30px; border: 1px solid #ccc; border-radius: 4px;" />
+    
+    <input v-model="busqueda" placeholder="Buscar producto por nombre..." style="padding: 10px; width: 100%; max-width: 400px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px;" />
+
+    <div style="display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 10px;">
+      <button 
+        @click="mostrarTodos" 
+        :style="{ padding: '8px 16px', borderRadius: '20px', border: 'none', cursor: 'pointer', fontWeight: 'bold', background: categoriaActiva === null ? '#007bff' : '#e9ecef', color: categoriaActiva === null ? 'white' : 'black' }"
+      >
+        Todos
+      </button>
+
+      <button 
+        v-for="cat in categorias" 
+        :key="cat.id" 
+        @click="filtrarPorCategoria(cat)"
+        :style="{ padding: '8px 16px', borderRadius: '20px', border: 'none', cursor: 'pointer', fontWeight: 'bold', background: categoriaActiva?.id === cat.id ? '#007bff' : '#e9ecef', color: categoriaActiva?.id === cat.id ? 'white' : 'black' }"
+      >
+        {{ cat.nombre }}
+      </button>
+    </div>
 
     <div style="display: flex; flex-wrap: wrap; gap: 20px;">
       
