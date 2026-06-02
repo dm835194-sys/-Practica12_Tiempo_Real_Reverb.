@@ -8,9 +8,12 @@ use App\Http\Resources\ProductoResource; // <-- Aquí está la nueva importació
 use Illuminate\Support\Facades\Storage; // <-- Importación necesaria para borrar imágenes
 use App\Http\Requests\StoreProductoRequest;
 use App\Http\Requests\UpdateProductoRequest; // <-- Importamos el Form Request para actualizar
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests; // <-- 1. Agregamos esta línea aquí arriba
 
 class ProductoController extends Controller
 {
+    use AuthorizesRequests; // <-- 2. Agregamos el trait dentro de la clase
+
     /**
      * Display a listing of the resource.
      */

@@ -15,4 +15,9 @@ export default defineConfig({
             ignored: ['**/storage/framework/views/**'],
         },
     },
+    // Agrega este bloque para Vitest
+    test: {
+        environment: 'jsdom',
+        globals: true,
+    }
 });
