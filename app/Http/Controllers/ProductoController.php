@@ -6,6 +6,8 @@ use App\Models\Producto;
 use Illuminate\Http\Request;
 use App\Http\Resources\ProductoResource; // <-- Aquí está la nueva importación
 use Illuminate\Support\Facades\Storage; // <-- Importación necesaria para borrar imágenes
+use App\Http\Requests\StoreProductoRequest;
+use App\Http\Requests\UpdateProductoRequest; // <-- Importamos el Form Request para actualizar
 
 class ProductoController extends Controller
 {
@@ -28,18 +30,11 @@ class ProductoController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request) 
+    public function store(StoreProductoRequest $request) 
     {
         $this->authorize('create', Producto::class); // Protege la creación
 
-        // 1. Validación de los datos, incluyendo la imagen
-        $request->validate([
-            'nombre'      => 'required|string',
-            'descripcion' => 'required|string',
-            'precio'      => 'required|numeric',
-            'stock'       => 'required|integer',
-            'imagen'      => 'nullable|image|mimes:jpg,png,webp|max:2048', // Máximo 2MB
-        ]);
+        // 1. La validación ya ocurrió en StoreProductoRequest
 
         // 2. Extraemos todos los datos excepto el archivo de imagen
         $data = $request->except('imagen'); 
@@ -67,18 +62,12 @@ class ProductoController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(UpdateProductoRequest $request, $id) // <-- Usamos UpdateProductoRequest
     {
         $producto = Producto::findOrFail($id);
         $this->authorize('update', $producto); // Protege la edición
 
-        $request->validate([
-            'nombre'      => 'required|string',
-            'descripcion' => 'required|string',
-            'precio'      => 'required|numeric',
-            'stock'       => 'required|integer',
-            'imagen'      => 'nullable|image|mimes:jpg,png,webp|max:2048',
-        ]);
+        // La validación ya ocurrió en UpdateProductoRequest
 
         $data = $request->except('imagen');
 
