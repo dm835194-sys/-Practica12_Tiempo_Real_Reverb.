@@ -12,10 +12,16 @@ class ProductoController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request) 
     {
-        // Pasamos todos los productos por el Resource para que les agregue el 'imagen_url'
-        $productos = Producto::orderBy('id', 'desc')->get();
+        $productos = Producto::with('categoria')
+            ->buscar($request->busqueda) // Aplica el scope de búsqueda [cite: 302]
+            ->deCategoria($request->categoria_id) // Aplica el scope de categoría [cite: 303]
+            ->rangoPrecio($request->precio_min, $request->precio_max) // Aplica el scope de precio [cite: 304]
+            ->orderBy($request->get('orden', 'id'), $request->get('dir', 'desc')) // Ordenamiento dinámico [cite: 305-306]
+            ->paginate($request->get('por_pagina', 15)); // Pagina de 15 en 15 por defecto [cite: 307]
+
+        // Retornamos usando el Resource para mantener el formato de la URL de las imágenes y categorías anidadas [cite: 308]
         return ProductoResource::collection($productos);
     }
 

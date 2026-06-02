@@ -26,4 +26,27 @@ class Producto extends Model
     {
         return $this->belongsTo(Categoria::class);
     }
+
+    // Búsqueda por nombre o descripción
+    public function scopeBuscar($query, $termino) 
+    {
+        return $query->where('nombre', 'LIKE', "%{$termino}%")
+                     ->orWhere('descripcion', 'LIKE', "%{$termino}%");
+    }
+
+    // Filtro exacto por categoría
+    public function scopeDeCategoria($query, $categoriaId) 
+    {
+        return $query->when($categoriaId, 
+            fn($q) => $q->where('categoria_id', $categoriaId)
+        );
+    }
+
+    // Filtro por rango de precio (mínimo y máximo)
+    public function scopeRangoPrecio($query, $min, $max) 
+    {
+        return $query
+            ->when($min, fn($q) => $q->where('precio', '>=', $min))
+            ->when($max, fn($q) => $q->where('precio', '<=', $max));
+    }
 }

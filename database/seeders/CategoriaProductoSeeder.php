@@ -11,16 +11,17 @@ class CategoriaProductoSeeder extends Seeder
 {
     public function run(): void
     {
-        $categorias = ['Electrónica', 'Ropa', 'Hogar', 'Deportes']; // [cite: 250]
+        $categorias = ['Electrónica', 'Ropa', 'Hogar', 'Deportes'];
         
         foreach ($categorias as $nombre) {
-            $cat = Categoria::create([ // [cite: 252]
-                'nombre' => $nombre,
-                'slug'   => Str::slug($nombre), // [cite: 254]
-            ]);
+            // firstOrCreate evita los duplicados. Si ya existe, solo lo selecciona.
+            $cat = Categoria::firstOrCreate(
+                ['slug'   => Str::slug($nombre)], // Condición de búsqueda
+                ['nombre' => $nombre]             // Datos a guardar si no existe
+            );
             
-            // Crea 5 productos falsos por cada categoría usando el Factory de Laravel [cite: 256]
-            Producto::factory(5)->create(['categoria_id' => $cat->id]); 
+            // Generamos los 15 productos nuevos
+            Producto::factory(15)->create(['categoria_id' => $cat->id]); 
         }
     }
 }
