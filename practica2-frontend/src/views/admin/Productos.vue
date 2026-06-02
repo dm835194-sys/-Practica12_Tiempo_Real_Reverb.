@@ -42,8 +42,11 @@ onMounted(() => {
   <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
     
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-      <h2 style="margin: 0;">Gestión de Productos</h2>
-      <router-link to="/admin/nuevo" style="padding: 10px 15px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">+ Nuevo Producto</router-link>
+      <div>
+        <h2 style="margin: 0;">Gestión de Productos</h2>
+        <span style="font-size: 0.9em; color: #666; font-weight: bold;">Rol actual: {{ auth.user?.rol }}</span>
+      </div>
+      <router-link v-can="'crear'" to="/admin/nuevo" style="padding: 10px 15px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">+ Nuevo Producto</router-link>
     </div>
 
     <table style="width: 100%; border-collapse: collapse; text-align: left;">
@@ -69,13 +72,14 @@ onMounted(() => {
           <td style="padding: 12px;">
             
             <router-link 
+              v-can="'editar'"
               :to="`/admin/productos/${producto.id}/editar`" 
               style="padding: 6px 12px; background: #ffc107; color: black; text-decoration: none; border-radius: 4px; margin-right: 10px; font-weight: bold; display: inline-block;"
             >
               ✏️ Editar
             </router-link>
             
-            <button @click="eliminarProducto(producto.id)" style="padding: 6px 12px; background: #dc3545; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">🗑️ Eliminar</button>
+            <button v-can="'eliminar'" @click="eliminarProducto(producto.id)" style="padding: 6px 12px; background: #dc3545; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">🗑️ Eliminar</button>
           </td>
         </tr>
         

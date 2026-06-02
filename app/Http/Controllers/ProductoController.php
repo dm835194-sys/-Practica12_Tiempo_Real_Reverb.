@@ -15,13 +15,13 @@ class ProductoController extends Controller
     public function index(Request $request) 
     {
         $productos = Producto::with('categoria')
-            ->buscar($request->busqueda) // Aplica el scope de búsqueda [cite: 302]
-            ->deCategoria($request->categoria_id) // Aplica el scope de categoría [cite: 303]
-            ->rangoPrecio($request->precio_min, $request->precio_max) // Aplica el scope de precio [cite: 304]
-            ->orderBy($request->get('orden', 'id'), $request->get('dir', 'desc')) // Ordenamiento dinámico [cite: 305-306]
-            ->paginate($request->get('por_pagina', 15)); // Pagina de 15 en 15 por defecto [cite: 307]
+            ->buscar($request->busqueda) // Aplica el scope de búsqueda
+            ->deCategoria($request->categoria_id) // Aplica el scope de categoría
+            ->rangoPrecio($request->precio_min, $request->precio_max) // Aplica el scope de precio
+            ->orderBy($request->get('orden', 'id'), $request->get('dir', 'desc')) // Ordenamiento dinámico
+            ->paginate($request->get('por_pagina', 15)); // Pagina de 15 en 15 por defecto
 
-        // Retornamos usando el Resource para mantener el formato de la URL de las imágenes y categorías anidadas [cite: 308]
+        // Retornamos usando el Resource para mantener el formato de la URL de las imágenes y categorías anidadas
         return ProductoResource::collection($productos);
     }
 
@@ -30,6 +30,8 @@ class ProductoController extends Controller
      */
     public function store(Request $request) 
     {
+        $this->authorize('create', Producto::class); // Protege la creación
+
         // 1. Validación de los datos, incluyendo la imagen
         $request->validate([
             'nombre'      => 'required|string',
@@ -68,6 +70,7 @@ class ProductoController extends Controller
     public function update(Request $request, $id)
     {
         $producto = Producto::findOrFail($id);
+        $this->authorize('update', $producto); // Protege la edición
 
         $request->validate([
             'nombre'      => 'required|string',
@@ -99,10 +102,8 @@ class ProductoController extends Controller
      */
     public function destroy(string $id)
     {
-        $producto = Producto::find($id);
-        if (!$producto) {
-            return response()->json(['message' => 'Producto no encontrado'], 404);
-        }
+        $producto = Producto::findOrFail($id);
+        $this->authorize('delete', $producto); // Protege la eliminación
 
         $producto->delete();
         return response()->json(null, 204); // 204 No Content

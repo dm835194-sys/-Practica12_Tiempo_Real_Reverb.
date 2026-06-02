@@ -6,10 +6,11 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate; // <-- ¡Importante agregar esta línea!
 
 class AuthController extends Controller
 {
-    // Valida y crea el usuario, retorna token [cite: 111]
+    // Valida y crea el usuario, retorna token
     public function register(Request $request) {
         $request->validate([
             'name'     => 'required|string|max:255',
@@ -28,7 +29,7 @@ class AuthController extends Controller
         return response()->json(['token' => $token, 'user' => $user], 201);
     }
 
-    // Verifica credenciales y retorna token [cite: 122]
+    // Verifica credenciales y retorna token
     public function login(Request $request) {
         $request->validate([
             'email' => 'required|email',
@@ -45,17 +46,43 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->firstOrFail();
         $token = $user->createToken('auth-token')->plainTextToken;
 
-        return response()->json(['token' => $token, 'user' => $user], 200);
+        return response()->json([
+            'token' => $token,
+            'user'  => [
+                'id'       => $user->id,
+                'name'     => $user->name,
+                'email'    => $user->email,
+                'rol'      => $user->rol,
+                // Agrega este bloque a tu respuesta de login
+                'permisos' => [
+                    'crear'    => Gate::allows('crear-producto'),
+                    'editar'   => Gate::allows('editar-producto'),
+                    'eliminar' => Gate::allows('eliminar-producto'),
+                ],
+            ]
+        ], 200);
     }
 
-    // Elimina el token actual [cite: 123, 189]
+    // Elimina el token actual
     public function logout(Request $request) {
         $request->user()->currentAccessToken()->delete();
         return response()->json(['message' => 'Cierre de sesión exitoso'], 200);
     }
 
-    // Retorna el usuario autenticado [cite: 124]
+    // Retorna el usuario autenticado con sus roles y permisos
     public function me(Request $request) {
-        return response()->json($request->user(), 200);
+        $user = $request->user();
+        
+        return response()->json([
+            'id'       => $user->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'rol'      => $user->rol, // Enviamos el rol
+            'permisos' => [
+                'crear'    => Gate::allows('crear-producto'), // Evaluamos los gates
+                'editar'   => Gate::allows('editar-producto'), //
+                'eliminar' => Gate::allows('eliminar-producto'), //
+            ],
+        ]);
     }
 }

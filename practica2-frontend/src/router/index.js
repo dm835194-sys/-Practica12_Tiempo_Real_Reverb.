@@ -50,9 +50,9 @@ router.beforeEach(async (to, from, next) => {
     if (!auth.isAuthenticated) {
       return next({ path: '/login', query: { redirect: to.fullPath } })
     }
-    // Si están logueados pero NO son admin, los botamos al catálogo o inicio
-    if (auth.user?.role !== 'admin') {
-      alert('Acceso denegado: Área exclusiva para administradores.')
+    // Si NO es admin Y TAMPOCO es editor, lo rebotamos
+    if (auth.user?.rol !== 'admin' && auth.user?.rol !== 'editor') {
+      alert('Acceso denegado: Área exclusiva para administradores y editores.')
       return next('/')
     }
   }

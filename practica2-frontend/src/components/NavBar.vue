@@ -17,7 +17,7 @@ const handleLogout = async () => {
     <div>
       <router-link to="/" style="color: white; margin-right: 15px; text-decoration: none; font-weight: bold;">Inicio (Tienda)</router-link>
       
-      <router-link v-if="auth.isAuthenticated && auth.user?.role === 'admin'" to="/admin" style="color: #4CAF50; text-decoration: none; font-weight: bold;">Panel Admin</router-link>
+      <router-link v-if="auth.isAuthenticated && (auth.user?.rol === 'admin' || auth.user?.rol === 'editor')" to="/admin/productos" style="color: #4CAF50; text-decoration: none; font-weight: bold;">Panel Admin</router-link>
     </div>
     
     <div style="display: flex; align-items: center;">
