@@ -57,4 +57,10 @@ class User extends Authenticatable
     { 
         return $this->rol === 'editor'; 
     }
+
+    // Un usuario puede registrar muchos pedidos a lo largo del tiempo 
+    public function pedidos()
+    {
+        return $this->hasMany(Pedido::class);
+    }
 }

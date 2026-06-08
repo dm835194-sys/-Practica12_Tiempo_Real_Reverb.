@@ -33,6 +33,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/productos/{producto}', [ProductoController::class, 'update']);
     Route::delete('/productos/{producto}', [ProductoController::class, 'destroy']);
     
-    // Nueva ruta para guardar el pedido de la práctica 4 
+    // Para crear el pedido
     Route::post('/pedidos', [PedidoController::class, 'store']);
+    // Para el polling (consultar el estado)
+    Route::get('/pedidos/{pedido}', [PedidoController::class, 'show']); 
 });

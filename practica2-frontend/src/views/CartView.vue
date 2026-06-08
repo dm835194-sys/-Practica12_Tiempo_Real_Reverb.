@@ -16,10 +16,17 @@ const confirmarVaciado = () => {
 
 const finalizarCompra = async () => {
   try {
-    // 3. Enviamos los items y el Token de seguridad en los headers
-    await axios.post('http://localhost:8000/api/pedidos', {
-      items: carrito.items
-    }, {
+    // 1. Mapeamos el carrito al formato estricto que exige Laravel
+    const datosParaLaravel = {
+      items: carrito.items.map(producto => ({
+        producto_id: producto.id,     // Convertimos 'id' a 'producto_id'
+        cantidad: producto.cantidad,
+        precio: producto.precio
+      }))
+    }
+
+    // 2. Enviamos los datos formateados y el Token de seguridad en los headers
+    await axios.post('http://localhost:8000/api/pedidos', datosParaLaravel, {
       headers: {
         Authorization: `Bearer ${auth.token}` // Aquí va tu pase de entrada para Laravel
       }

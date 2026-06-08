@@ -9,13 +9,17 @@ class Pedido extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'total'];
+    protected $fillable = ['user_id', 'total', 'estado', 'email_enviado_at'];
 
-    // Relación muchos a muchos con Productos
-    public function productos()
+    // Un pedido pertenece a un Usuario 
+    public function user()
     {
-        return $this->belongsToMany(Producto::class)
-                    ->withPivot('cantidad', 'precio_unitario')
-                    ->withTimestamps();
+        return $this->belongsTo(User::class);
+    }
+
+    // Un pedido tiene muchos artículos (Items) 
+    public function items()
+    {
+        return $this->hasMany(PedidoItem::class);
     }
 }
