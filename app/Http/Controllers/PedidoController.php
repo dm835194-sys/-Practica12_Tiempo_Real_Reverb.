@@ -7,6 +7,8 @@ use App\Models\Producto;
 use App\Jobs\EnviarConfirmacionPedido; // <-- ¡Esta es la línea que falta!
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Events\NuevoPedidoRecibido;
+use App\Events\StockBajoAlerta;
 
 class PedidoController extends Controller
 {
@@ -32,11 +34,17 @@ class PedidoController extends Controller
                 $p->items()->create([
                     'producto_id'     => $item['producto_id'],
                     'cantidad'        => $item['cantidad'],
-                    'precio_unitario' => $item['precio'] // <-- ¡Esta es la línea mágica que faltaba!
+                    'precio_unitario' => $item['precio']
                 ]);
                 
-                // Descontamos el stock
-                Producto::find($item['producto_id'])->decrement('stock', $item['cantidad']);
+                // Buscamos el producto y descontamos el stock
+                $producto = Producto::find($item['producto_id']);
+                $producto->decrement('stock', $item['cantidad']);
+
+                // NUEVO: Verificamos si el stock bajó a 5 o menos y disparamos la alerta
+                if ($producto->stock <= 5) {
+                    broadcast(new StockBajoAlerta($producto, $producto->stock));
+                }
             }
             
             return $p;
@@ -44,6 +52,9 @@ class PedidoController extends Controller
 
         // ¡La Magia! Despachamos el Job en segundo plano con 5 segundos de retraso para hacer la prueba
         EnviarConfirmacionPedido::dispatch($pedido)->delay(now()->addSeconds(5));
+
+        // NUEVO: Disparamos el evento de Nuevo Pedido en tiempo real a los administradores
+        broadcast(new NuevoPedidoRecibido($pedido))->toOthers();
 
         // Respondemos Inmediatamente
         return response()->json(['pedido_id' => $pedido->id], 201);

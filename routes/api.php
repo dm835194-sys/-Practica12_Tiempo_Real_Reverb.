@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\PedidoController; // <-- Aquí está la nueva importación
 use App\Http\Controllers\CategoriaController; // Importación para categorías
+use Illuminate\Support\Facades\Broadcast;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -36,5 +37,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Para crear el pedido
     Route::post('/pedidos', [PedidoController::class, 'store']);
     // Para el polling (consultar el estado)
-    Route::get('/pedidos/{pedido}', [PedidoController::class, 'show']); 
+    Route::get('/pedidos/{pedido}', [PedidoController::class, 'show']);
+    
+    // Autorizar WebSockets mediante la API y Sanctum
+Broadcast::routes(['middleware' => ['auth:sanctum']]);
 });
